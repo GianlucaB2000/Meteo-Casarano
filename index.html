@@ -285,24 +285,6 @@ body{padding-bottom:64px;}
     </div>
 </div>
 
-    <div class="sec">Stazione Orto — sensori aggiuntivi</div>
-    <div class="sub" style="margin:0 0 8px 2px">ThingSpeak · Ultimo aggiornamento: <span id="orto_updated">--</span></div>
-    <div class="grid" id="orto_sensor_grid">
-        <div class="card"><div class="lbl">Temperatura aria — Orto</div><div class="val" id="orto_temp">--</div><div class="unit">°C</div></div>
-        <div class="card"><div class="lbl">Umidità — Orto</div><div class="val" id="orto_hum">--</div><div class="unit">%</div></div>
-        <div class="card"><div class="lbl">Temperatura suolo</div><div class="val" id="orto_soil">--</div><div class="unit">°C</div></div>
-        <div class="card"><div class="lbl">Delta solare (black globe)</div><div class="val" id="orto_globe">--</div><div class="unit">°C</div></div>
-        <div class="card"><div class="lbl">Radiazione</div><div class="val" id="orto_lux">--</div><div class="unit">lux</div></div>
-        <div class="card"><div class="lbl">Indice UV</div><div class="val" id="orto_uv">--</div><div class="unit">indice UV <span id="orto_uv_label"></span></div></div>
-        <div class="card"><div class="lbl">Pioggia — Orto</div><div class="val" id="orto_rain">--</div><div class="unit">mm</div></div>
-        <div class="card"><div class="lbl">RSSI — Orto</div><div class="val" id="orto_rssi">--</div><div class="unit">dBm</div></div>
-    </div>
-    <div class="chart-box" style="margin-top:10px">
-        <div class="chart-title">🌱 Storico ultime 24 ore — sensori Orto</div>
-        <div class="chart-wrap"><canvas id="ortoHistoryChart"></canvas></div>
-        <div class="sub" id="orto_chart_status">Caricamento storico Orto…</div>
-    </div>
-
 <div class="pagenav">
     <a class="pagenav-btn" href="confronto.html" aria-label="Confronto"><svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg><span>Confronto</span></a>
     <div class="pagenav-label">🌡 Tetto<div class="pagenav-dots"><i class="on"></i><i></i><i></i><i></i></div></div>
@@ -316,7 +298,39 @@ body{padding-bottom:64px;}
     // ═══════════════════════════════════════════════════════════════════
 
     const LAT=40.014510, LON=18.169858;
-    const TS_CH=3217870, TS_RKEY='E1WOMQU43G4GNNXI';
+    let TS_CH=3217870, TS_RKEY='E1WOMQU43G4GNNXI';
+    const TETTO_CH=3217870, TETTO_KEY='E1WOMQU43G4GNNXI';
+    const ORTO_CH=3358319;
+    const TETTO_MAX_AGE_MS = 180000; // 3 minuti senza aggiornamenti
+    let activeStation='Tetto';
+
+    // Adatta i campi Orto agli unici campi omologhi della dashboard principale.
+    function mapOrtoFeed(feed){
+        const f=Object.assign({},feed);
+        f.field3=null; f.field4=null; f.field5=null; f.field6=null;
+        f.field7=feed.field6; // luminosita'
+        f.field8=feed.field7; // pioggia
+        return f;
+    }
+
+    // Anche grafici e statistiche storiche seguono la stazione attiva.
+    const nativeFetch=window.fetch.bind(window);
+    window.fetch=function(input,init){
+        const requestUrl=typeof input==='string'?input:(input&&input.url)||'';
+        return nativeFetch(input,init).then(response=>{
+            if(activeStation!=='Orto' || !requestUrl.includes('/channels/'+ORTO_CH+'/feeds')) return response;
+            return response.clone().json().then(payload=>{
+                if(payload && Array.isArray(payload.feeds)) payload.feeds=payload.feeds.map(mapOrtoFeed);
+                else if(payload && payload.created_at) payload=mapOrtoFeed(payload);
+                return new Response(JSON.stringify(payload),{status:response.status,statusText:response.statusText,headers:response.headers});
+            }).catch(()=>response);
+        });
+    };
+
+    function updateStationLabel(){
+        const label=document.querySelector('.pagenav-label');
+        if(label && label.firstChild) label.firstChild.nodeValue=activeStation==='Orto'?'🌱 Orto (backup)':'🌡 Tetto';
+    }
 
     // ─── Utility ───
     function el(id){ return document.getElementById(id); }
@@ -1409,28 +1423,68 @@ body{padding-bottom:64px;}
     }
     setInterval(()=>loadCharts(chartPeriod,true),60000);
 
-    // ─── LIVE DATA: ultimo feed da ThingSpeak ───
-    function fetchLiveData(){
-        const url='https://api.thingspeak.com/channels/'+TS_CH+'/feeds/last.json?api_key='+TS_RKEY;
-        fetch(url).then(r=>r.json()).then(feed=>{
-            if(!feed || !feed.field1) return;
+    // ─── LIVE DATA: Tetto prioritario, Orto come fallback nella stessa dashboard ───
+    async function fetchLiveData(){
+        try{
+            let feed=null;
+            let source='Tetto';
+            const roofUrl='https://api.thingspeak.com/channels/'+TETTO_CH+'/feeds/last.json?api_key='+TETTO_KEY+'&_='+Date.now();
+            try{
+                const roofResponse=await nativeFetch(roofUrl,{cache:'no-store'});
+                if(roofResponse.ok){
+                    const roofFeed=await roofResponse.json();
+                    const age=roofFeed&&roofFeed.created_at?Date.now()-new Date(roofFeed.created_at).getTime():Infinity;
+                    if(roofFeed && roofFeed.field1!==null && roofFeed.field1!==undefined && roofFeed.field1!=='' && Number.isFinite(age) && age>=-60000 && age<=TETTO_MAX_AGE_MS){
+                        feed=roofFeed;
+                    }
+                }
+            }catch(roofError){ console.warn('[stazioni] Lettura Tetto non riuscita:',roofError); }
+
+            if(!feed){
+                const ortoUrl='https://api.thingspeak.com/channels/'+ORTO_CH+'/feeds/last.json?_='+Date.now();
+                const ortoResponse=await nativeFetch(ortoUrl,{cache:'no-store'});
+                if(!ortoResponse.ok) throw new Error('ThingSpeak Orto HTTP '+ortoResponse.status);
+                const ortoFeed=await ortoResponse.json();
+                if(!ortoFeed || ortoFeed.field1===null || ortoFeed.field1===undefined || ortoFeed.field1===''){
+                    console.warn('[stazioni] Nessun dato valido disponibile da Tetto o Orto');
+                    return;
+                }
+                feed=mapOrtoFeed(ortoFeed);
+                source='Orto';
+            }
+
+            if(activeStation!==source){
+                activeStation=source;
+                TS_CH=source==='Tetto'?TETTO_CH:ORTO_CH;
+                TS_RKEY=source==='Tetto'?TETTO_KEY:'';
+                lastLiveV=null; lastLiveG=null;
+                updateStationLabel();
+                console.info('[stazioni] Sorgente dati attiva:',source);
+                // Ricarica grafici e statistiche dalla sorgente appena selezionata.
+                if(typeof chartPeriod!=='undefined') loadCharts(chartPeriod,true);
+                if(typeof fetchTs24h==='function') fetchTs24h();
+                if(typeof fetchZambrettiTS==='function' && source==='Tetto') fetchZambrettiTS();
+            }
+
             const d = {};
             d.T = parseFloat(feed.field1);
             d.H = parseFloat(feed.field2);
-            d.Pslp = parseFloat(feed.field3);
-            d.P = parseFloat(feed.field3);
-            let vRaw = parseFloat(feed.field4) || 0;
-            let gRaw = parseFloat(feed.field5) || 0;
-            if(lastLiveV!==null && (vRaw>WIND_ABS_CAP || Math.abs(vRaw-lastLiveV)>WIND_MAX_JUMP)) vRaw = lastLiveV;
-            if(lastLiveG!==null && (gRaw>WIND_ABS_CAP || Math.abs(gRaw-lastLiveG)>WIND_MAX_JUMP)) gRaw = lastLiveG;
-            lastLiveV = vRaw; lastLiveG = gRaw;
+            d.Pslp = source==='Tetto'?parseFloat(feed.field3):NaN;
+            d.P = d.Pslp;
+            let vRaw = source==='Tetto'?(parseFloat(feed.field4)||0):NaN;
+            let gRaw = source==='Tetto'?(parseFloat(feed.field5)||0):NaN;
+            if(source==='Tetto'){
+                if(lastLiveV!==null && (vRaw>WIND_ABS_CAP || Math.abs(vRaw-lastLiveV)>WIND_MAX_JUMP)) vRaw = lastLiveV;
+                if(lastLiveG!==null && (gRaw>WIND_ABS_CAP || Math.abs(gRaw-lastLiveG)>WIND_MAX_JUMP)) gRaw = lastLiveG;
+            }
+            lastLiveV = Number.isFinite(vRaw)?vRaw:null; lastLiveG = Number.isFinite(gRaw)?gRaw:null;
             d.V = vRaw;
             d.G = gRaw;
-            d.D = parseFloat(feed.field6) || 0;
-            d.L = parseFloat(feed.field7) || 0;
-            d.R = parseFloat(feed.field8) || 0;
+            d.D = source==='Tetto'?(parseFloat(feed.field6)||0):NaN;
+            d.L = parseFloat(feed.field7);
+            d.R = parseFloat(feed.field8);
             d.RR = 0;
-            d.fw = 'Standalone';
+            d.fw = source==='Tetto'?'Standalone':'Orto';
             d.rssi = '--';
             d.svr_ts = new Date(feed.created_at).getTime()/1000;
             if(feed.created_at){
@@ -1450,47 +1504,42 @@ body{padding-bottom:64px;}
             safeSet('rssi', d.rssi);
             if(d.T>-900 && d.H>0){
                 const dp = dewPoint(d.T,d.H);
-                safeSet('FL', fmt(feelsLike(d.T,d.H,d.V)));
+                safeSet('FL', fmt(feelsLike(d.T,d.H,Number.isFinite(d.V)?d.V:0)));
                 safeSet('DP', fmt(dp));
                 const frostRow = el('frostRow');
                 if(frostRow){
-                    if(d.T<=2){
-                        frostRow.style.display='';
-                        safeSet('FP', fmt(frostPoint(d.T,d.H)));
-                    } else {
-                        frostRow.style.display='none';
-                    }
+                    if(d.T<=2){ frostRow.style.display=''; safeSet('FP', fmt(frostPoint(d.T,d.H))); }
+                    else frostRow.style.display='none';
                 }
                 const cb = cloudBaseHeight(d.T,dp);
                 safeSet('CBSpread', fmt(d.T-dp,1));
                 safeSet('CB', isNaN(cb) ? '--' : (cb===0 ? 'Nebbia/suolo' : cb+' m'));
             }
-            const wm = windMedName(d.D||0);
-            safeSet('windDirName', wm.n);
-            safeSet('windName', wm.n);
-            safeSet('windNameSub', wm.s+' — '+fmt(d.D,0)+'°');
-            const da = el('DA');
-            if(da){ da.textContent='N/A'; da.className='badge bLo'; }
-            windDirHistory.push(d.D||0);
-            windSpeedHistory.push(d.V||0);
-            if(windDirHistory.length>WR_HIST_MAX){ windDirHistory.shift(); windSpeedHistory.shift(); }
-            drawCompass(d.D||0, d.V||0);
+            if(source==='Tetto'){
+                const wm = windMedName(d.D||0);
+                safeSet('windDirName', wm.n);
+                safeSet('windName', wm.n);
+                safeSet('windNameSub', wm.s+' — '+fmt(d.D,0)+'°');
+                const da = el('DA');
+                if(da){ da.textContent='N/A'; da.className='badge bLo'; }
+                windDirHistory.push(d.D||0);
+                windSpeedHistory.push(d.V||0);
+                if(windDirHistory.length>WR_HIST_MAX){ windDirHistory.shift(); windSpeedHistory.shift(); }
+                drawCompass(d.D||0, d.V||0);
+            }else{
+                safeSet('windDirName','--'); safeSet('windName','--'); safeSet('windNameSub','Dati vento non disponibili dalla stazione Orto');
+                safeSet('DA','--');
+            }
             const ago = Math.round((Date.now() - (serverTime?serverTime.timestamp:Date.now()))/1000);
             safeSet('updAgo', ago+'s fa');
-            safeSet('tsl', '--');
-            safeSet('full', '--');
-            safeSet('ir', '--');
-            safeSet('heap', '--');
-            safeSet('bmpStatus', 'OK');
-            safeSet('bmpStatus', 'bOk');
-            safeSet('tsOk', '--');
-            safeSet('tsFail', '--');
-            safeSet('tsCode', '--');
-            safeSet('resetCount', '--');
-            safeSet('resetReason', 'Standalone');
-            safeSet('revTot', '--');
-            safeSet('rev24h', '--');
-        }).catch(e=>console.warn('[live]',e));
+            safeSet('tsl', '--'); safeSet('full', '--'); safeSet('ir', '--'); safeSet('heap', '--');
+            safeSet('bmpStatus', 'OK'); safeSet('tsOk', '--'); safeSet('tsFail', '--'); safeSet('tsCode', '--');
+            safeSet('resetCount', '--'); safeSet('resetReason', source); safeSet('revTot', '--'); safeSet('rev24h', '--');
+            if(source==='Orto'){
+                safeSet('zD','Pressione non disponibile dalla stazione Orto');
+                safeSet('zL','—'); safeSet('zH',''); safeSet('zS','---'); safeSet('zT','---');
+            }
+        }catch(e){ console.warn('[live]',e); }
     }
 
     // ─── Avvia tutto ───
@@ -1504,50 +1553,5 @@ body{padding-bottom:64px;}
 <script src="windrun.js"></script>
 <script src="rosa.js"></script>
 <script src="stato.js"></script>
-
-
-</script>
-<script>
-// Dati della stazione Orto: integrazione nella pagina Tetto, senza sostituire i dati Tetto.
-(function(){
-  const CHANNEL=3358319;
-  const $=id=>document.getElementById(id);
-  const n=(v,d=2)=>{const x=Number(v);return v===null||v===undefined||v===''||!Number.isFinite(x)?'--':x.toFixed(d);};
-  let ortoChart=null, busy=false;
-  function uvLabel(v){if(!Number.isFinite(v))return '--';if(v<3)return 'Basso';if(v<6)return 'Moderato';if(v<8)return 'Alto';if(v<11)return 'Molto alto';return 'Estremo';}
-  async function loadOrtoLive(){
-    const r=await fetch('https://api.thingspeak.com/channels/'+CHANNEL+'/feeds/last.json?_='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('ThingSpeak HTTP '+r.status);
-    const f=await r.json(); if(!f||!f.created_at)throw new Error('Feed Orto vuoto');
-    $('orto_temp').textContent=n(f.field1); $('orto_hum').textContent=n(f.field2);
-    $('orto_soil').textContent=n(f.field3); $('orto_globe').textContent=n(f.field4);
-    $('orto_rssi').textContent=n(f.field5,0); $('orto_lux').textContent=n(f.field6,0);
-    $('orto_rain').textContent=n(f.field7); $('orto_uv').textContent=n(f.field8,1);
-    $('orto_uv_label').textContent=uvLabel(Number(f.field8));
-    const dt=new Date(f.created_at); $('orto_updated').textContent=Number.isNaN(dt.getTime())?'--':dt.toLocaleString('it-IT');
-  }
-  async function loadOrtoHistory(){
-    const start=new Date(Date.now()-24*3600*1000).toISOString();
-    const r=await fetch('https://api.thingspeak.com/channels/'+CHANNEL+'/feeds.json?start='+encodeURIComponent(start)+'&results=8000&_='+Date.now(),{cache:'no-store'});
-    if(!r.ok)throw new Error('Storico ThingSpeak HTTP '+r.status);
-    const data=await r.json(); const feeds=(data&&Array.isArray(data.feeds))?data.feeds:[];
-    if(!feeds.length){$('orto_chart_status').textContent='Nessun dato Orto nelle ultime 24 ore.';return;}
-    const labels=feeds.map(f=>new Date(f.created_at));
-    const fields=[['Temperatura aria',1],['Temperatura suolo',3],['Black globe',4]];
-    const colors=['#58a6ff','#c084fc','#f59e0b'];
-    const datasets=fields.map((x,i)=>({label:x[0],data:feeds.map(f=>{const v=parseFloat(f['field'+x[1]]);return Number.isFinite(v)?v:null;}),borderColor:colors[i],backgroundColor:colors[i],borderWidth:1.7,pointRadius:0,spanGaps:true,tension:.2,yAxisID:'y'}));
-    datasets.push({label:'UV',data:feeds.map(f=>{const v=parseFloat(f.field8);return Number.isFinite(v)?v:null;}),borderColor:'#3fb950',backgroundColor:'#3fb950',borderWidth:1.5,pointRadius:0,spanGaps:true,tension:.2,yAxisID:'y1'});
-    const ctx=$('ortoHistoryChart');
-    if(ortoChart)ortoChart.destroy();
-    ortoChart=new Chart(ctx,{type:'line',data:{labels,datasets},options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#8b949e',font:{size:10}}}},scales:{x:{type:'time',time:{displayFormats:{hour:'HH:mm'}},ticks:{color:'#8b949e',maxTicksLimit:8},grid:{color:'#30363d'}},y:{ticks:{color:'#8b949e'},grid:{color:'#30363d'},title:{display:true,text:'°C',color:'#8b949e'}},y1:{position:'right',min:0,ticks:{color:'#3fb950'},grid:{drawOnChartArea:false},title:{display:true,text:'Indice UV',color:'#3fb950'}}}}});
-    $('orto_chart_status').textContent='Storico caricato: '+feeds.length+' campioni.';
-  }
-  async function update(){if(busy)return;busy=true;try{await loadOrtoLive();}catch(e){console.warn('[Orto live]',e);$('orto_updated').textContent='Errore di lettura';}finally{busy=false;}}
-  update(); loadOrtoHistory().catch(e=>{$('orto_chart_status').textContent='Storico non disponibile: '+e.message;console.warn('[Orto storico]',e);});
-  setInterval(update,15000);
-  setInterval(()=>loadOrtoHistory().catch(e=>console.warn('[Orto storico]',e)),600000);
-})();
-</script>
-<script src="windrun.js"></script>
 </body>
 </html>
