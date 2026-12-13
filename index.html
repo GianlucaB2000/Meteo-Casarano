@@ -1393,14 +1393,23 @@ body{padding-bottom:64px;}
     setInterval(()=>loadCharts(chartPeriod,true),60000);
 
     // ─── LIVE DATA: ultimo feed da ThingSpeak ───
+    let roofRedirectStarted = false;
+    function goToOrto(reason){
+        if(roofRedirectStarted) return;
+        roofRedirectStarted = true;
+        console.warn('[stazioni] Tetto non disponibile: passo a Orto. Motivo:', reason);
+        location.replace('orto.html');
+    }
     function fetchLiveData(){
-        const url='https://api.thingspeak.com/channels/'+TS_CH+'/feeds/last.json?api_key='+TS_RKEY;
-        fetch(url).then(r=>r.json()).then(feed=>{
-            if(!feed || !feed.field1) return;
+        const url='https://api.thingspeak.com/channels/'+TS_CH+'/feeds/last.json?api_key='+TS_RKEY+'&_='+Date.now();
+        fetch(url,{cache:'no-store'}).then(r=>{
+            if(!r.ok) throw new Error('ThingSpeak HTTP '+r.status);
+            return r.json();
+        }).then(feed=>{
+            if(!feed || !feed.field1 || !feed.created_at){ goToOrto('feed Tetto vuoto o incompleto'); return; }
             const roofAgeMs = Date.now() - new Date(feed.created_at).getTime();
             if(!Number.isFinite(roofAgeMs) || roofAgeMs > TETTO_MAX_AGE_MS || roofAgeMs < -60000){
-                console.info('[stazioni] Tetto non aggiornato: passo alla stazione Orto');
-                location.replace('orto.html');
+                goToOrto('ultimo dato più vecchio di 3 minuti o data non valida');
                 return;
             }
             const d = {};
@@ -1479,7 +1488,7 @@ body{padding-bottom:64px;}
             safeSet('resetReason', 'Standalone');
             safeSet('revTot', '--');
             safeSet('rev24h', '--');
-        }).catch(e=>console.warn('[live]',e));
+        }).catch(e=>{ console.warn('[live]',e); goToOrto('errore di connessione a ThingSpeak'); });
     }
 
     // ─── Avvia tutto ───

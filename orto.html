@@ -141,9 +141,9 @@ body{padding-bottom:64px;}
         if(busy)return; busy=true;
         try{
           const response=await fetch(url+'&_='+Date.now(),{cache:'no-store'});
-          if(!response.ok)return;
+          if(!response.ok)throw new Error('ThingSpeak HTTP '+response.status);
           const feed=await response.json();
-          if(!feed||!feed.created_at||!feed.field1)return;
+          if(!feed||!feed.created_at||feed.field1===null||feed.field1===undefined||feed.field1==='')return;
           const age=Date.now()-new Date(feed.created_at).getTime();
           if(Number.isFinite(age)&&age>=-60000&&age<=180000)location.replace('index.html');
         }catch(e){console.warn('[stazioni] Controllo Tetto non riuscito:',e);}
