@@ -59,393 +59,105 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;b
 .pagenav-btn:active{background:#0d1f33;}
 .pagenav-label{font-size:.72rem;color:var(--sub);text-align:center;flex:1;}
 body{padding-bottom:64px;}
-
-/* Badge UV (scala OMS) */
 .uv-badge{display:inline-block;font-size:.6rem;font-weight:700;padding:1px 8px;border-radius:10px;margin-left:5px;vertical-align:middle;white-space:nowrap;}
 </style>
 </head>
 <body>
-
 <div class="hdr">
-    <div>
-        <div class="hdr-name">🌱 Stazione Orto</div>
-        <div class="hdr-loc">SHT40 · secondo punto di misura</div>
-    </div>
-    <div class="hdr-r">
-        <span class="dot"></span><span id="updAgo">--</span> fa &nbsp;|&nbsp; RSSI <span id="rssi">--</span> dBm<br>
-        <a href="index.html">← Tetto</a> &nbsp;|&nbsp; <a href="confronto.html">Confronto →</a>
-    </div>
+    <div><div class="hdr-name">🌱 Stazione Orto</div><div class="hdr-loc">SHT40 · secondo punto di misura</div></div>
+    <div class="hdr-r"><span class="dot"></span><span id="updAgo">--</span> fa &nbsp;|&nbsp; RSSI <span id="rssi">--</span> dBm<br><a href="index.html">← Tetto</a> &nbsp;|&nbsp; <a href="confronto.html">Confronto →</a></div>
 </div>
-
 <div class="wrap">
     <div class="sec">Ultimo rilievo</div>
     <div class="grid">
-        <div class="card ct">
-            <div class="lbl">Temperatura</div>
-            <div class="val" id="T">--</div>
-            <div class="unit">°C</div>
-            <div class="ex-tabs">
-                <button class="ex-tab active" onclick="switchTab(this,'t','24')">24h</button>
-                <button class="ex-tab" onclick="switchTab(this,'t','mo')">Mese</button>
-                <button class="ex-tab" onclick="switchTab(this,'t','yr')">Anno</button>
-            </div>
+        <div class="card ct"><div class="lbl">Temperatura</div><div class="val" id="T">--</div><div class="unit">°C</div>
+            <div class="ex-tabs"><button class="ex-tab active" onclick="switchTab(this,'t','24')">24h</button><button class="ex-tab" onclick="switchTab(this,'t','mo')">Mese</button><button class="ex-tab" onclick="switchTab(this,'t','yr')">Anno</button></div>
             <div id="t_24" class="ex-panel show exl"><span class="emn" id="tMn">▼ --</span><span class="emx" id="tMx">▲ --</span></div>
             <div id="t_mo" class="ex-panel"><div class="ex-row"><span class="emn" id="tMoMn_v">--</span><span class="emx" id="tMoMx_v">--</span></div><div class="ex-row"><span class="et" id="tMoMn_t"></span><span class="et" id="tMoMx_t"></span></div></div>
             <div id="t_yr" class="ex-panel"><div class="ex-row"><span class="emn" id="tYrMn_v">--</span><span class="emx" id="tYrMx_v">--</span></div><div class="ex-row"><span class="et" id="tYrMn_t"></span><span class="et" id="tYrMx_t"></span></div></div>
         </div>
-        <div class="card ch">
-            <div class="lbl">Umidita</div>
-            <div class="val" id="H">--</div>
-            <div class="unit">%</div>
-            <div class="ex-tabs">
-                <button class="ex-tab active" onclick="switchTab(this,'h','24')">24h</button>
-                <button class="ex-tab" onclick="switchTab(this,'h','mo')">Mese</button>
-                <button class="ex-tab" onclick="switchTab(this,'h','yr')">Anno</button>
-            </div>
+        <div class="card ch"><div class="lbl">Umidita</div><div class="val" id="H">--</div><div class="unit">%</div>
+            <div class="ex-tabs"><button class="ex-tab active" onclick="switchTab(this,'h','24')">24h</button><button class="ex-tab" onclick="switchTab(this,'h','mo')">Mese</button><button class="ex-tab" onclick="switchTab(this,'h','yr')">Anno</button></div>
             <div id="h_24" class="ex-panel show exl"><span class="emn" id="hMn">▼ --</span><span class="emx" id="hMx">▲ --</span></div>
             <div id="h_mo" class="ex-panel"><div class="ex-row"><span class="emn" id="hMoMn_v">--</span><span class="emx" id="hMoMx_v">--</span></div><div class="ex-row"><span class="et" id="hMoMn_t"></span><span class="et" id="hMoMx_t"></span></div></div>
             <div id="h_yr" class="ex-panel"><div class="ex-row"><span class="emn" id="hYrMn_v">--</span><span class="emx" id="hYrMx_v">--</span></div><div class="ex-row"><span class="et" id="hYrMn_t"></span><span class="et" id="hYrMx_t"></span></div></div>
         </div>
-        <div class="card cts">
-            <div class="lbl">Temp. suolo</div>
-            <div class="val" id="TS">--</div>
-            <div class="unit">°C</div>
-        </div>
-        <div class="card clx">
-            <div class="lbl">Radiazione</div>
-            <div class="val" id="L">--</div>
-            <div class="unit">lux</div>
-        </div>
-        <div class="card cbg">
-            <div class="lbl">Delta solare</div>
-            <div class="val" id="BG">--</div>
-            <div class="unit">°C (black globe)</div>
-        </div>
-        <div class="card cuv">
-            <div class="lbl">UV</div>
-            <div class="val" id="UV">--</div>
-            <div class="unit">indice <span class="uv-badge" id="uvBadge">--</span></div>
-        </div>
-        <div class="card cr">
-            <div class="lbl">Pioggia oggi</div>
-            <div class="val" id="R">--</div>
-            <div class="unit">mm</div>
-        </div>
+        <div class="card cts"><div class="lbl">Temp. suolo</div><div class="val" id="TS">--</div><div class="unit">°C</div></div>
+        <div class="card clx"><div class="lbl">Radiazione</div><div class="val" id="L">--</div><div class="unit">lux</div></div>
+        <div class="card cbg"><div class="lbl">Delta solare</div><div class="val" id="BG">--</div><div class="unit">°C (black globe)</div></div>
+        <div class="card cuv"><div class="lbl">UV</div><div class="val" id="UV">--</div><div class="unit">indice <span class="uv-badge" id="uvBadge">--</span></div></div>
+        <div class="card cr"><div class="lbl">Pioggia oggi</div><div class="val" id="R">--</div><div class="unit">mm</div></div>
     </div>
-
-    <div class="sec chart-sec">
-        <span>Grafici</span>
-        <div class="chart-toolbar">
-            <button class="ct-btn active" id="btn24h" onclick="setPeriod('24h')">24h</button>
-            <button class="ct-btn" id="btn7d" onclick="setPeriod('7d')">7 giorni</button>
-            <button class="ct-btn" id="btnmese" onclick="setPeriod('mese')">Mese</button>
-            <button class="ct-btn" id="btnanno" onclick="setPeriod('anno')">Anno</button>
-        </div>
-    </div>
+    <div class="sec chart-sec"><span>Grafici</span><div class="chart-toolbar">
+        <button class="ct-btn active" id="btn24h" onclick="setPeriod('24h')">24h</button><button class="ct-btn" id="btn7d" onclick="setPeriod('7d')">7 giorni</button><button class="ct-btn" id="btnmese" onclick="setPeriod('mese')">Mese</button><button class="ct-btn" id="btnanno" onclick="setPeriod('anno')">Anno</button>
+    </div></div>
     <div class="chart-status-line" id="chartStatus">Caricamento...</div>
     <div class="chart-box"><div class="chart-title">🌡 Temperatura (°C)</div><div class="chart-wrap"><canvas id="chartT"></canvas></div></div>
     <div class="chart-box"><div class="chart-title">💧 Umidita (%)</div><div class="chart-wrap"><canvas id="chartH"></canvas></div></div>
     <div class="chart-box"><div class="chart-title">🌡🟤 Confronto Aria / Suolo (°C) — inerzia termica del terreno</div><div class="chart-wrap"><canvas id="chartCombo"></canvas></div></div>
-
     <div class="sec">Altri grafici (tocca per aprire/chiudere)</div>
-    <div class="lazy-chart" id="lz_TS" onclick="toggleLazyChart('TS')">
-        <div class="lazy-title">🟤 Temp. suolo (°C) <span class="lazy-hint">tocca per aprire</span></div>
-        <div class="chart-wrap" style="display:none"><canvas id="chartTS"></canvas></div>
-    </div>
-    <div class="lazy-chart" id="lz_L" onclick="toggleLazyChart('L')">
-        <div class="lazy-title">☀ Radiazione (lux) <span class="lazy-hint">tocca per aprire</span></div>
-        <div class="chart-wrap" style="display:none"><canvas id="chartL"></canvas></div>
-    </div>
-    <div class="lazy-chart" id="lz_BG" onclick="toggleLazyChart('BG')">
-        <div class="lazy-title">🌡 Delta solare / black globe (°C) <span class="lazy-hint">tocca per aprire</span></div>
-        <div class="chart-wrap" style="display:none"><canvas id="chartBG"></canvas></div>
-    </div>
-    <div class="lazy-chart" id="lz_UV" onclick="toggleLazyChart('UV')">
-        <div class="lazy-title">🔆 UV (indice) <span class="lazy-hint">tocca per aprire</span></div>
-        <div class="chart-wrap" style="display:none"><canvas id="chartUV"></canvas></div>
-    </div>
+    <div class="lazy-chart" id="lz_TS" onclick="toggleLazyChart('TS')"><div class="lazy-title">🟤 Temp. suolo (°C) <span class="lazy-hint">tocca per aprire</span></div><div class="chart-wrap" style="display:none"><canvas id="chartTS"></canvas></div></div>
+    <div class="lazy-chart" id="lz_L" onclick="toggleLazyChart('L')"><div class="lazy-title">☀ Radiazione (lux) <span class="lazy-hint">tocca per aprire</span></div><div class="chart-wrap" style="display:none"><canvas id="chartL"></canvas></div></div>
+    <div class="lazy-chart" id="lz_BG" onclick="toggleLazyChart('BG')"><div class="lazy-title">🌡 Delta solare / black globe (°C) <span class="lazy-hint">tocca per aprire</span></div><div class="chart-wrap" style="display:none"><canvas id="chartBG"></canvas></div></div>
+    <div class="lazy-chart" id="lz_UV" onclick="toggleLazyChart('UV')"><div class="lazy-title">🔆 UV (indice) <span class="lazy-hint">tocca per aprire</span></div><div class="chart-wrap" style="display:none"><canvas id="chartUV"></canvas></div></div>
 </div>
-
-<div class="pagenav">
-    <a class="pagenav-btn" href="casa.html">‹</a>
-    <div class="pagenav-label">🌱 Orto</div>
-    <a class="pagenav-btn" href="confronto.html">›</a>
-</div>
-
+<div class="pagenav"><a class="pagenav-btn" href="casa.html">‹</a><div class="pagenav-label">🌱 Orto</div><a class="pagenav-btn" href="confronto.html">›</a></div>
 <script>
     const TS_CH_ORTO = 3358319;
-    const TS_RKEY_ORTO = ''; // se il canale e' pubblico puo' restare vuoto
-
-    // Mappatura campi (canale 3358319): field1=Temp Aria (SHT40), field2=Umidita
-    // Aria (SHT40), field3=Temp Terra (DS18B20), field4=Delta Solare (Black Globe),
-    // field5=WiFi RSSI, field6=Lux (VEML7700), field7=Pluviometro (315 mm/impulso),
-    // field8=UV (GUVA-S12SD).
+    const TS_RKEY_ORTO = '';
     const FIELD = { temp:1, hum:2, soilTemp:3, blackGlobe:4, rssi:5, lux:6, rain:7, uv:8 };
-
     function el(id){ return document.getElementById(id); }
-    // Precisione uniforme a 2 cifre decimali per tutti i valori numerici.
     function fmt(v,d=2){ return (v===null||v===undefined||isNaN(v))?'--':Number(v).toFixed(d); }
     function tsDateToLocal(ca){ if(!ca||ca.length<16) return ''; const d=new Date(ca); const dd=String(d.getDate()).padStart(2,'0'); const mo=String(d.getMonth()+1).padStart(2,'0'); const hh=String(d.getHours()).padStart(2,'0'); const mm=String(d.getMinutes()).padStart(2,'0'); return dd+'/'+mo+' '+hh+':'+mm; }
     function sleep(ms){ return new Promise(res=>setTimeout(res,ms)); }
-    function switchTab(btn,prefix,period){
-        const tabs=btn.parentElement.querySelectorAll('.ex-tab');
-        tabs.forEach(t=>t.classList.remove('active'));
-        btn.classList.add('active');
-        const parent=btn.closest('.card');
-        parent.querySelectorAll('.ex-panel').forEach(p=>p.classList.remove('show'));
-        const target=document.getElementById(prefix+'_'+period);
-        if(target)target.classList.add('show');
-    }
-
-    // Fasce UV secondo la scala standard OMS (WHO UV Index).
-    function uvInfo(uv){
-        if(isNaN(uv)) return {label:'--', bg:'rgba(139,148,158,.15)', border:'#8b949e', color:'#8b949e'};
-        if(uv<3)  return {label:'Basso',            bg:'rgba(63,185,80,.15)',  border:'#3fb950', color:'#3fb950'};
-        if(uv<6)  return {label:'Moderato',         bg:'rgba(210,153,34,.15)', border:'#d29922', color:'#d29922'};
-        if(uv<8)  return {label:'Alto',              bg:'rgba(227,179,65,.15)', border:'#e3b341', color:'#e3b341'};
-        if(uv<11) return {label:'Molto Alto',        bg:'rgba(248,81,73,.15)',  border:'#f85149', color:'#f85149'};
-        return       {label:'Estremo / Pericoloso',  bg:'rgba(167,139,250,.15)',border:'#a78bfa', color:'#a78bfa'};
-    }
-    function applyUvBadge(uv){
-        const b=el('uvBadge'); if(!b) return;
-        const info=uvInfo(uv);
-        b.textContent=info.label;
-        b.style.background=info.bg;
-        b.style.border='1px solid '+info.border;
-        b.style.color=info.color;
-    }
-
-    // ─── Estremi mese/anno: risoluzione 10 min, richieste in sequenza con
-    // retry. ThingSpeak, quando riceve richieste troppo ravvicinate, a volte
-    // risponde con HTTP 200 e feeds=[] invece di un errore vero ("fallimento
-    // silenzioso"): senza distinguerlo da "nessun dato nel periodo", un chunk
-    // intero puo' andare perso silenziosamente. Un array vuoto viene quindi
-    // ritentato come un errore, fino a 3 volte con backoff crescente — stessa
-    // correzione già applicata a Tetto e Casa. ───
-    function fetchChunkRaw(start,end,aggMin,attempt){
-        attempt = attempt || 0;
-        const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start.toISOString()+'&end='+end.toISOString()+(aggMin?'&median='+aggMin:'');
-        return fetch(url).then(r=>r.json()).then(d=>{
-            const feeds = (d && Array.isArray(d.feeds)) ? d.feeds : null;
-            if(feeds===null || feeds.length===0){
-                if(attempt<3) return sleep(800*(attempt+1)).then(()=>fetchChunkRaw(start,end,aggMin,attempt+1));
-                return [];
-            }
-            return feeds;
-        }).catch(e=>{
-            if(attempt<3) return sleep(800*(attempt+1)).then(()=>fetchChunkRaw(start,end,aggMin,attempt+1));
-            console.warn('[orto chunk fallito]',start,end,e);
-            return [];
-        });
-    }
-    function fetchRangeSeq(totalStart,totalEnd,aggMin,chunkDays){
-        const ranges=[];
-        let cursor=new Date(totalStart);
-        while(cursor<totalEnd){
-            let chunkEnd=new Date(cursor); chunkEnd.setDate(chunkEnd.getDate()+chunkDays);
-            if(chunkEnd>totalEnd) chunkEnd=new Date(totalEnd);
-            ranges.push([new Date(cursor),chunkEnd]);
-            cursor=chunkEnd;
-        }
-        let results=[];
-        // Pausa tra un chunk e l'altro per non farsi throttlare da ThingSpeak.
-        return ranges.reduce((p,r,i)=>p.then(()=>fetchChunkRaw(r[0],r[1],aggMin).then(f=>{
-            results.push(f);
-            return i<ranges.length-1 ? sleep(400) : Promise.resolve();
-        })),Promise.resolve())
-            .then(()=>{
-                const merged=[].concat.apply([],results);
-                merged.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));
-                const seen={};
-                return merged.filter(f=>{ if(seen[f.created_at])return false; seen[f.created_at]=true; return true; });
-            });
-    }
-    function calcExtremesField(feeds,field){
-        let mn=Infinity,mx=-Infinity,mnDt='',mxDt='';
-        feeds.forEach(f=>{
-            const v=parseFloat(f['field'+field]);
-            if(isNaN(v)) return;
-            const dt=tsDateToLocal(f.created_at);
-            if(v<mn){ mn=v; mnDt=dt; }
-            if(v>mx){ mx=v; mxDt=dt; }
-        });
-        return {mn:mn===Infinity?null:mn, mx:mx===-Infinity?null:mx, mnDt, mxDt};
-    }
-    function setExt(idPrefix,r){
-        if(r.mn!==null){ el(idPrefix+'Mn_v').textContent='▼ '+r.mn.toFixed(2); el(idPrefix+'Mn_t').textContent=r.mnDt; }
-        if(r.mx!==null){ el(idPrefix+'Mx_v').textContent='▲ '+r.mx.toFixed(2); el(idPrefix+'Mx_t').textContent=r.mxDt; }
-    }
-    let monthDone=false, yearDone=false;
-    function fetchMonth(){
-        if(monthDone) return;
-        const now=new Date(); const start=new Date(now.getFullYear(), now.getMonth(), 1);
-        fetchRangeSeq(start, now, 10, 15).then(feeds=>{
-            if(!feeds.length) return;
-            setExt('tMo', calcExtremesField(feeds,FIELD.temp));
-            setExt('hMo', calcExtremesField(feeds,FIELD.hum));
-            monthDone=true;
-        });
-    }
-    function fetchYear(){
-        if(yearDone) return;
-        const now=new Date(); const start=new Date(now.getFullYear(),0,1);
-        fetchRangeSeq(start, now, 10, 50).then(feeds=>{
-            if(!feeds.length) return;
-            setExt('tYr', calcExtremesField(feeds,FIELD.temp));
-            setExt('hYr', calcExtremesField(feeds,FIELD.hum));
-            yearDone=true;
-        });
-    }
-
-    function fetchLive(){
-        const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds/last.json'+(TS_RKEY_ORTO?'?api_key='+TS_RKEY_ORTO:'');
-        fetch(url).then(r=>r.json()).then(feed=>{
-            if(!feed) return;
-            el('T').textContent = fmt(feed['field'+FIELD.temp]);
-            el('H').textContent = fmt(feed['field'+FIELD.hum]);
-            el('TS').textContent = fmt(feed['field'+FIELD.soilTemp]);
-            el('L').textContent = fmt(feed['field'+FIELD.lux]);
-            el('BG').textContent = fmt(feed['field'+FIELD.blackGlobe]);
-            const uvVal = parseFloat(feed['field'+FIELD.uv]);
-            el('UV').textContent = fmt(uvVal);
-            applyUvBadge(uvVal);
-            el('R').textContent = fmt(feed['field'+FIELD.rain]);
-            el('rssi').textContent = fmt(feed['field'+FIELD.rssi]);
-            if(feed.created_at){
-                const ago = Math.round((Date.now()-new Date(feed.created_at).getTime())/60000);
-                el('updAgo').textContent = ago+' min';
-            }
-        }).catch(e=>console.warn('[orto live]',e));
-    }
-
-    function fetchExtremes24h(){
-        const start=new Date(Date.now()-24*3600*1000).toISOString();
-        const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start;
-        fetch(url).then(r=>r.json()).then(data=>{
-            if(!data||!data.feeds||!data.feeds.length) return;
-            function extremes(field){
-                let mn=Infinity,mx=-Infinity;
-                data.feeds.forEach(f=>{ const v=parseFloat(f['field'+field]); if(!isNaN(v)){ if(v<mn)mn=v; if(v>mx)mx=v; } });
-                return {mn:mn===Infinity?null:mn, mx:mx===-Infinity?null:mx};
-            }
-            const t=extremes(FIELD.temp), h=extremes(FIELD.hum);
-            if(t.mn!==null){ el('tMn').textContent='▼ '+t.mn.toFixed(2); el('tMx').textContent='▲ '+t.mx.toFixed(2); }
-            if(h.mn!==null){ el('hMn').textContent='▼ '+h.mn.toFixed(2); el('hMx').textContent='▲ '+h.mx.toFixed(2); }
-        }).catch(e=>console.warn('[orto 24h]',e));
-    }
-
+    function switchTab(btn,prefix,period){ const tabs=btn.parentElement.querySelectorAll('.ex-tab'); tabs.forEach(t=>t.classList.remove('active')); btn.classList.add('active'); const parent=btn.closest('.card'); parent.querySelectorAll('.ex-panel').forEach(p=>p.classList.remove('show')); const target=document.getElementById(prefix+'_'+period); if(target)target.classList.add('show'); }
+    function uvInfo(uv){ if(isNaN(uv)) return {label:'--',bg:'rgba(139,148,158,.15)',border:'#8b949e',color:'#8b949e'}; if(uv<3)return {label:'Basso',bg:'rgba(63,185,80,.15)',border:'#3fb950',color:'#3fb950'}; if(uv<6)return {label:'Moderato',bg:'rgba(210,153,34,.15)',border:'#d29922',color:'#d29922'}; if(uv<8)return {label:'Alto',bg:'rgba(227,179,65,.15)',border:'#e3b341',color:'#e3b341'}; if(uv<11)return {label:'Molto Alto',bg:'rgba(248,81,73,.15)',border:'#f85149',color:'#f85149'}; return {label:'Estremo / Pericoloso',bg:'rgba(167,139,250,.15)',border:'#a78bfa',color:'#a78bfa'}; }
+    function applyUvBadge(uv){ const b=el('uvBadge'); if(!b)return; const info=uvInfo(uv); b.textContent=info.label; b.style.background=info.bg; b.style.border='1px solid '+info.border; b.style.color=info.color; }
+    function fetchChunkRaw(start,end,aggMin,attempt){ attempt=attempt||0; const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start.toISOString()+'&end='+end.toISOString()+(aggMin?'&median='+aggMin:''); return fetch(url).then(r=>r.json()).then(d=>{const feeds=(d&&Array.isArray(d.feeds))?d.feeds:null;if(feeds===null||feeds.length===0){if(attempt<3)return sleep(800*(attempt+1)).then(()=>fetchChunkRaw(start,end,aggMin,attempt+1));return [];}return feeds;}).catch(e=>{if(attempt<3)return sleep(800*(attempt+1)).then(()=>fetchChunkRaw(start,end,aggMin,attempt+1));console.warn('[orto chunk fallito]',start,end,e);return [];});}
+    function fetchRangeSeq(totalStart,totalEnd,aggMin,chunkDays){const ranges=[];let cursor=new Date(totalStart);while(cursor<totalEnd){let chunkEnd=new Date(cursor);chunkEnd.setDate(chunkEnd.getDate()+chunkDays);if(chunkEnd>totalEnd)chunkEnd=new Date(totalEnd);ranges.push([new Date(cursor),chunkEnd]);cursor=chunkEnd;}let results=[];return ranges.reduce((p,r,i)=>p.then(()=>fetchChunkRaw(r[0],r[1],aggMin).then(f=>{results.push(f);return i<ranges.length-1?sleep(400):Promise.resolve();})),Promise.resolve()).then(()=>{const merged=[].concat.apply([],results);merged.sort((a,b)=>new Date(a.created_at)-new Date(b.created_at));const seen={};return merged.filter(f=>{if(seen[f.created_at])return false;seen[f.created_at]=true;return true;});});}
+    function calcExtremesField(feeds,field){let mn=Infinity,mx=-Infinity,mnDt='',mxDt='';feeds.forEach(f=>{const v=parseFloat(f['field'+field]);if(isNaN(v))return;const dt=tsDateToLocal(f.created_at);if(v<mn){mn=v;mnDt=dt;}if(v>mx){mx=v;mxDt=dt;}});return {mn:mn===Infinity?null:mn,mx:mx===-Infinity?null:mx,mnDt,mxDt};}
+    function setExt(idPrefix,r){if(r.mn!==null){el(idPrefix+'Mn_v').textContent='▼ '+r.mn.toFixed(2);el(idPrefix+'Mn_t').textContent=r.mnDt;}if(r.mx!==null){el(idPrefix+'Mx_v').textContent='▲ '+r.mx.toFixed(2);el(idPrefix+'Mx_t').textContent=r.mxDt;}}
+    let monthDone=false,yearDone=false;
+    function fetchMonth(){if(monthDone)return;const now=new Date();const start=new Date(now.getFullYear(),now.getMonth(),1);fetchRangeSeq(start,now,10,15).then(feeds=>{if(!feeds.length)return;setExt('tMo',calcExtremesField(feeds,FIELD.temp));setExt('hMo',calcExtremesField(feeds,FIELD.hum));monthDone=true;});}
+    function fetchYear(){if(yearDone)return;const now=new Date();const start=new Date(now.getFullYear(),0,1);fetchRangeSeq(start,now,10,50).then(feeds=>{if(!feeds.length)return;setExt('tYr',calcExtremesField(feeds,FIELD.temp));setExt('hYr',calcExtremesField(feeds,FIELD.hum));yearDone=true;});}
+    function fetchLive(){const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds/last.json'+(TS_RKEY_ORTO?'?api_key='+TS_RKEY_ORTO:'');fetch(url).then(r=>r.json()).then(feed=>{if(!feed)return;el('T').textContent=fmt(feed['field'+FIELD.temp]);el('H').textContent=fmt(feed['field'+FIELD.hum]);el('TS').textContent=fmt(feed['field'+FIELD.soilTemp]);el('L').textContent=fmt(feed['field'+FIELD.lux]);el('BG').textContent=fmt(feed['field'+FIELD.blackGlobe]);const uvVal=parseFloat(feed['field'+FIELD.uv]);el('UV').textContent=fmt(uvVal);applyUvBadge(uvVal);el('R').textContent=fmt(feed['field'+FIELD.rain]);el('rssi').textContent=fmt(feed['field'+FIELD.rssi]);if(feed.created_at){const ago=Math.round((Date.now()-new Date(feed.created_at).getTime())/60000);el('updAgo').textContent=ago+' min';}}).catch(e=>console.warn('[orto live]',e));}
+    function fetchExtremes24h(){const start=new Date(Date.now()-24*3600*1000).toISOString();const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start;fetch(url).then(r=>r.json()).then(data=>{if(!data||!data.feeds||!data.feeds.length)return;function extremes(field){let mn=Infinity,mx=-Infinity;data.feeds.forEach(f=>{const v=parseFloat(f['field'+field]);if(!isNaN(v)){if(v<mn)mn=v;if(v>mx)mx=v;}});return {mn:mn===Infinity?null:mn,mx:mx===-Infinity?null:mx};}const t=extremes(FIELD.temp),h=extremes(FIELD.hum);if(t.mn!==null){el('tMn').textContent='▼ '+t.mn.toFixed(2);el('tMx').textContent='▲ '+t.mx.toFixed(2);}if(h.mn!==null){el('hMn').textContent='▼ '+h.mn.toFixed(2);el('hMx').textContent='▲ '+h.mx.toFixed(2);}}).catch(e=>console.warn('[orto 24h]',e));}
     let charts={};
-    function makeChart(id,datasets,yLabel){
-        const ctx=el(id); if(!ctx) return;
-        const opts={
-            responsive:true, maintainAspectRatio:false, animation:{duration:300},
-            interaction:{ mode:'index', intersect:false },
-            plugins:{ legend:{ labels:{ color:'#8b949e', font:{size:10}, boxWidth:12, padding:8 } },
-                tooltip:{ callbacks:{ label:function(c){ return c.dataset.label+': '+(c.parsed.y===null?'--':c.parsed.y.toFixed(2)); } } } },
-            scales:{
-                x:{ type:'time', time:{displayFormats:{hour:'HH:mm',day:'dd/MM'}, tooltipFormat:'dd/MM HH:mm'}, ticks:{color:'#8b949e', font:{size:9}, maxTicksLimit:8}, grid:{color:'#1c2430'} },
-                y:{ ticks:{color:'#8b949e', font:{size:9}}, grid:{color:'#1c2430'}, title:{display:true, text:yLabel, color:'#8b949e', font:{size:9}} }
-            }
-        };
-        if(charts[id]){ charts[id].data.datasets=datasets; charts[id].update('none'); return; }
-        charts[id]=new Chart(ctx, { type:'line', data:{datasets}, options:opts });
-    }
-
-    // ─── Selettore periodo per i grafici principali (24h/7d/Mese/Anno) ───
+    function makeChart(id,datasets,yLabel){const ctx=el(id);if(!ctx)return;const opts={responsive:true,maintainAspectRatio:false,animation:{duration:300},interaction:{mode:'index',intersect:false},plugins:{legend:{labels:{color:'#8b949e',font:{size:10},boxWidth:12,padding:8}},tooltip:{callbacks:{label:function(c){return c.dataset.label+': '+(c.parsed.y===null?'--':c.parsed.y.toFixed(2));}}}},scales:{x:{type:'time',time:{displayFormats:{hour:'HH:mm',day:'dd/MM'},tooltipFormat:'dd/MM HH:mm'},ticks:{color:'#8b949e',font:{size:9},maxTicksLimit:8},grid:{color:'#1c2430'}},y:{ticks:{color:'#8b949e',font:{size:9}},grid:{color:'#1c2430'},title:{display:true,text:yLabel,color:'#8b949e',font:{size:9}}}}};if(charts[id]){charts[id].data.datasets=datasets;charts[id].update('none');return;}charts[id]=new Chart(ctx,{type:'line',data:{datasets},options:opts});}
     let period='24h';
-    function rangeParams(p){
-        const end=new Date(); let start=new Date(); let aggMin=null, chunkDays=4, label='';
-        if(p==='24h'){ start.setHours(start.getHours()-24); aggMin=null; label='dati grezzi'; }
-        else if(p==='7d'){ start.setDate(start.getDate()-7); aggMin=10; label='media 10 min'; }
-        else if(p==='mese'){ start.setDate(start.getDate()-30); aggMin=60; label='media 60 min'; }
-        else if(p==='anno'){ start.setFullYear(start.getFullYear()-1); aggMin=720; chunkDays=30; label='media 12h'; }
-        return {start,end,aggMin,chunkDays,label};
-    }
-    function setPeriod(p){
-        period=p;
-        ['24h','7d','mese','anno'].forEach(k=>{ const b=el('btn'+k); if(b) b.classList.toggle('active',k===p); });
-        loadCharts();
-    }
-    function loadCharts(){
-        const {start,end,aggMin,chunkDays,label} = rangeParams(period);
-        el('chartStatus').textContent='Caricamento...';
-        fetchRangeSeq(start,end,aggMin,chunkDays).then(feeds=>{
-            if(!feeds.length){ el('chartStatus').textContent='Nessun dato'; return; }
-            function series(field){ return feeds.map(f=>({x:new Date(f.created_at).getTime(), y:(f['field'+field]===null||f['field'+field]===undefined||f['field'+field]==='')?null:parseFloat(f['field'+field])})); }
-            makeChart('chartT', [
-                { label:'Temperatura', data:series(FIELD.temp), borderColor:'#58a6ff', borderWidth:2, pointRadius:0, pointHoverRadius:6, pointHitRadius:14, spanGaps:true }
-            ], '°C');
-            makeChart('chartH', [
-                { label:'Umidita', data:series(FIELD.hum), borderColor:'#3fb950', borderWidth:2, pointRadius:0, pointHoverRadius:6, pointHitRadius:14, spanGaps:true }
-            ], '%');
-            // Grafico combinato Aria/Suolo: stessa scala, per confrontare
-            // visivamente l'inerzia termica del terreno rispetto all'aria
-            // (il suolo tende a "seguire" l'aria con ritardo e ampiezza minore).
-            makeChart('chartCombo', [
-                { label:'Temp. Aria', data:series(FIELD.temp), borderColor:'#58a6ff', borderWidth:2, pointRadius:0, pointHoverRadius:6, pointHitRadius:14, spanGaps:true },
-                { label:'Temp. Suolo', data:series(FIELD.soilTemp), borderColor:'#a3785c', borderWidth:2, pointRadius:0, pointHoverRadius:6, pointHitRadius:14, spanGaps:true }
-            ], '°C');
-            el('chartStatus').textContent='Aggiornato: '+feeds.length+' campioni · '+label;
-        }).catch(e=>{ el('chartStatus').textContent='Errore caricamento'; console.warn(e); });
-    }
+    function rangeParams(p){const end=new Date();let start=new Date();let aggMin=null,chunkDays=4,label='';if(p==='24h'){start.setHours(start.getHours()-24);aggMin=null;label='dati grezzi';}else if(p==='7d'){start.setDate(start.getDate()-7);aggMin=10;label='media 10 min';}else if(p==='mese'){start.setDate(start.getDate()-30);aggMin=60;label='media 60 min';}else if(p==='anno'){start.setFullYear(start.getFullYear()-1);aggMin=720;chunkDays=30;label='media 12h';}return {start,end,aggMin,chunkDays,label};}
+    function setPeriod(p){period=p;['24h','7d','mese','anno'].forEach(k=>{const b=el('btn'+k);if(b)b.classList.toggle('active',k===p);});loadCharts();}
+    function loadCharts(){const {start,end,aggMin,chunkDays,label}=rangeParams(period);el('chartStatus').textContent='Caricamento...';fetchRangeSeq(start,end,aggMin,chunkDays).then(feeds=>{if(!feeds.length){el('chartStatus').textContent='Nessun dato';return;}function series(field){return feeds.map(f=>({x:new Date(f.created_at).getTime(),y:(f['field'+field]===null||f['field'+field]===undefined||f['field'+field]==='')?null:parseFloat(f['field'+field])}));}makeChart('chartT',[{label:'Temperatura',data:series(FIELD.temp),borderColor:'#58a6ff',borderWidth:2,pointRadius:0,pointHoverRadius:6,pointHitRadius:14,spanGaps:true}],'°C');makeChart('chartH',[{label:'Umidita',data:series(FIELD.hum),borderColor:'#3fb950',borderWidth:2,pointRadius:0,pointHoverRadius:6,pointHitRadius:14,spanGaps:true}],'%');makeChart('chartCombo',[{label:'Temp. Aria',data:series(FIELD.temp),borderColor:'#58a6ff',borderWidth:2,pointRadius:0,pointHoverRadius:6,pointHitRadius:14,spanGaps:true},{label:'Temp. Suolo',data:series(FIELD.soilTemp),borderColor:'#a3785c',borderWidth:2,pointRadius:0,pointHoverRadius:6,pointHitRadius:14,spanGaps:true}],'°C');el('chartStatus').textContent='Aggiornato: '+feeds.length+' campioni · '+label;}).catch(e=>{el('chartStatus').textContent='Errore caricamento';console.warn(e);});}
+    const LAZY_CFG={TS:{field:'soilTemp',label:'Temp. suolo',color:'#a3785c',unit:'°C'},L:{field:'lux',label:'Lux',color:'#facc15',unit:'lux'},BG:{field:'blackGlobe',label:'Delta solare',color:'#fb923c',unit:'°C'},UV:{field:'uv',label:'UV',color:'#c084fc',unit:'indice'}};
+    const lazyLoaded={},lazyOpenState={};
+    function setLazyHint(key,text){const box=el('lz_'+key);if(!box)return;const hintEl=box.querySelector('.lazy-hint');if(hintEl)hintEl.textContent=text;}
+    function toggleLazyChart(key){const box=el('lz_'+key),wrap=box.querySelector('.chart-wrap'),isOpen=!!lazyOpenState[key];if(isOpen){lazyOpenState[key]=false;box.classList.remove('open');wrap.style.display='none';setLazyHint(key,'tocca per aprire');return;}lazyOpenState[key]=true;box.classList.add('open');wrap.style.display='block';if(lazyLoaded[key]){setLazyHint(key,'tocca per chiudere');return;}lazyLoaded[key]=true;setLazyHint(key,'caricamento...');const cfg=LAZY_CFG[key],start=new Date(Date.now()-24*3600*1000).toISOString(),url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start;fetch(url).then(r=>r.json()).then(data=>{if(!data||!data.feeds||!data.feeds.length){setLazyHint(key,'nessun dato');return;}const feeds=data.feeds,fieldNum=FIELD[cfg.field],series=feeds.map(f=>({x:new Date(f.created_at).getTime(),y:(f['field'+fieldNum]===null||f['field'+fieldNum]===undefined||f['field'+fieldNum]==='')?null:parseFloat(f['field'+fieldNum])}));makeChart('chart'+key,[{label:cfg.label,data:series,borderColor:cfg.color,borderWidth:2,pointRadius:0,pointHoverRadius:6,pointHitRadius:14,spanGaps:true}],cfg.unit);setLazyHint(key,'tocca per chiudere');}).catch(e=>{console.warn('[orto lazy '+key+']',e);setLazyHint(key,'errore, riprova');lazyLoaded[key]=false;});}
 
-    // ─── Grafici secondari: veri accordion. Il primo click carica i dati (una
-    // sola volta) e apre il pannello; un click successivo lo richiude senza
-    // riscaricare nulla; riaprendolo mostra di nuovo il grafico già pronto. ───
-    const LAZY_CFG = {
-        TS: { field:'soilTemp', label:'Temp. suolo', color:'#a3785c', unit:'°C' },
-        L:  { field:'lux',      label:'Lux',          color:'#facc15', unit:'lux' },
-        BG: { field:'blackGlobe', label:'Delta solare', color:'#fb923c', unit:'°C' },
-        UV: { field:'uv',       label:'UV',            color:'#c084fc', unit:'indice' }
-    };
-    const lazyLoaded = {};
-    const lazyOpenState = {};
-    function setLazyHint(key,text){
-        const box=el('lz_'+key); if(!box) return;
-        const hintEl = box.querySelector('.lazy-hint');
-        if(hintEl) hintEl.textContent = text;
-    }
-    function toggleLazyChart(key){
-        const box = el('lz_'+key);
-        const wrap = box.querySelector('.chart-wrap');
-        const isOpen = !!lazyOpenState[key];
-        if(isOpen){
-            lazyOpenState[key]=false;
-            box.classList.remove('open');
-            wrap.style.display='none';
-            setLazyHint(key,'tocca per aprire');
-            return;
-        }
-        lazyOpenState[key]=true;
-        box.classList.add('open');
-        wrap.style.display='block';
-        if(lazyLoaded[key]){
-            setLazyHint(key,'tocca per chiudere');
-            return;
-        }
-        lazyLoaded[key]=true;
-        setLazyHint(key,'caricamento...');
-        const cfg = LAZY_CFG[key];
-        const start=new Date(Date.now()-24*3600*1000).toISOString();
-        const url='https://api.thingspeak.com/channels/'+TS_CH_ORTO+'/feeds.json?'+(TS_RKEY_ORTO?'api_key='+TS_RKEY_ORTO+'&':'')+'start='+start;
-        fetch(url).then(r=>r.json()).then(data=>{
-            if(!data||!data.feeds||!data.feeds.length){ setLazyHint(key,'nessun dato'); return; }
-            const feeds=data.feeds;
-            const fieldNum=FIELD[cfg.field];
-            const series=feeds.map(f=>({x:new Date(f.created_at).getTime(), y:(f['field'+fieldNum]===null||f['field'+fieldNum]===undefined||f['field'+fieldNum]==='')?null:parseFloat(f['field'+fieldNum])}));
-            makeChart('chart'+key, [{ label:cfg.label, data:series, borderColor:cfg.color, borderWidth:2, pointRadius:0, pointHoverRadius:6, pointHitRadius:14, spanGaps:true }], cfg.unit);
-            setLazyHint(key,'tocca per chiudere');
-        }).catch(e=>{ console.warn('[orto lazy '+key+']',e); setLazyHint(key,'errore, riprova'); lazyLoaded[key]=false; });
-    }
+    // Controlla ogni 30 secondi se Tetto è tornata aggiornata.
+    (function(){
+      const url='https://api.thingspeak.com/channels/3217870/feeds/last.json?api_key=E1WOMQU43G4GNNXI';
+      let busy=false;
+      async function checkTetto(){
+        if(busy)return; busy=true;
+        try{
+          const response=await fetch(url+'&_='+Date.now(),{cache:'no-store'});
+          if(!response.ok)return;
+          const feed=await response.json();
+          if(!feed||!feed.created_at||!feed.field1)return;
+          const age=Date.now()-new Date(feed.created_at).getTime();
+          if(Number.isFinite(age)&&age>=-60000&&age<=180000)location.replace('index.html');
+        }catch(e){console.warn('[stazioni] Controllo Tetto non riuscito:',e);}
+        finally{busy=false;}
+      }
+      checkTetto();
+      setInterval(checkTetto,30000);
+    })();
 
-    fetchLive(); fetchExtremes24h(); loadCharts();
-    setTimeout(fetchMonth, 3000);
-    setTimeout(fetchYear, 6000);
-    setInterval(()=>{ monthDone=false; fetchMonth(); }, 3600000);
-    setInterval(()=>{ yearDone=false; fetchYear(); }, 3600000);
-    setInterval(fetchLive, 15000);
-    setInterval(fetchExtremes24h, 600000);
-    setInterval(loadCharts, 600000);
+    fetchLive();fetchExtremes24h();loadCharts();
+    setTimeout(fetchMonth,3000);setTimeout(fetchYear,6000);
+    setInterval(()=>{monthDone=false;fetchMonth();},3600000);
+    setInterval(()=>{yearDone=false;fetchYear();},3600000);
+    setInterval(fetchLive,15000);setInterval(fetchExtremes24h,600000);setInterval(loadCharts,600000);
 </script>
 </body>
 </html>

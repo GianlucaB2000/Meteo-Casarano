@@ -299,6 +299,7 @@ body{padding-bottom:64px;}
 
     const LAT=40.014510, LON=18.169858;
     const TS_CH=3217870, TS_RKEY='E1WOMQU43G4GNNXI';
+    const TETTO_MAX_AGE_MS = 180000; // 3 minuti senza aggiornamenti
 
     // ─── Utility ───
     function el(id){ return document.getElementById(id); }
@@ -1396,6 +1397,12 @@ body{padding-bottom:64px;}
         const url='https://api.thingspeak.com/channels/'+TS_CH+'/feeds/last.json?api_key='+TS_RKEY;
         fetch(url).then(r=>r.json()).then(feed=>{
             if(!feed || !feed.field1) return;
+            const roofAgeMs = Date.now() - new Date(feed.created_at).getTime();
+            if(!Number.isFinite(roofAgeMs) || roofAgeMs > TETTO_MAX_AGE_MS || roofAgeMs < -60000){
+                console.info('[stazioni] Tetto non aggiornato: passo alla stazione Orto');
+                location.replace('orto.html');
+                return;
+            }
             const d = {};
             d.T = parseFloat(feed.field1);
             d.H = parseFloat(feed.field2);
